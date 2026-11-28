@@ -31,7 +31,7 @@ export function buildOrbs(scene, MAX = 48) {
   const green = new THREE.MeshStandardMaterial({ color: 0x2c3a22, metalness: 0.75, roughness: 0.42 });
   const metal = new THREE.MeshStandardMaterial({ color: 0x3a3c38, metalness: 0.9, roughness: 0.35 });
   const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 0.25, 0.1), toneMapped: false });
-  const ambMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.4, 0.2), toneMapped: false });
+  const ambMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 0.7, 0.1), toneMapped: false });
   const mkI = (g, m, n) => { const im = new THREE.InstancedMesh(g, m, n); im.count = 0; im.frustumCulled = false; im.castShadow = true; scene.add(im); return im; };
   const iBody = mkI(bodyGeo, green, MAX), iRim = mkI(rim, metal, MAX), iEye = mkI(eyeGeo, eyeMat, MAX), iAmb = mkI(amber, ambMat, MAX);
   iEye.castShadow = iAmb.castShadow = false;

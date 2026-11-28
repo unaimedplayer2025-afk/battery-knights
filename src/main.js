@@ -171,7 +171,7 @@ function hitEnemy(e, dmg, dir, { launch = false, big = false, src = 'p' } = {}) 
     if (src === 'p') {
       Snd.hit(big); Snd.metal();
       stop(big ? 0.11 : 0.055); addShake(big ? 0.55 : 0.18); fovKick = Math.max(fovKick, big ? 5 : 2);
-      if (P.furyT <= 0) P.fury = Math.min(100, P.fury + dmg * 0.55);
+      if (P.furyT <= 0) P.fury = Math.min(100, P.fury + dmg * 0.9);
       P.comboN++; P.comboT = 2.2; stats.maxCombo = Math.max(stats.maxCombo, P.comboN);
       if (big || Math.random() < 0.18) pop(WORDS[(Math.random() * WORDS.length) | 0], chest, P.furyT > 0 ? '#7fd8ff' : '#ffd27a', big ? 52 : 34);
     }
@@ -226,7 +226,7 @@ function playerStrike(a) {
 function hurtPlayer(dmg, from, big) {
   if (P.dead || P.iframe > 0 || mode !== 'play') return false;
   if (P.furyT > 0) dmg *= 0.45;
-  P.hp -= dmg; P.fury = Math.min(100, P.fury + dmg * (P.furyT > 0 ? 0 : 1.3)); hurtA = 0.7; Snd.hurt(); addShake(big ? 0.7 : 0.3); stop(big ? 0.09 : 0.04);
+  P.hp -= dmg; P.fury = Math.min(100, P.fury + dmg * (P.furyT > 0 ? 0 : 1.6)); hurtA = 0.7; Snd.hurt(); addShake(big ? 0.7 : 0.3); stop(big ? 0.09 : 0.04);
   fx.burst(V(P.pos.x, 1.3, P.pos.z), 12, 0xff3020, 6, 0.1);
   if (from) { const d = P.pos.clone().sub(from).setY(0).normalize(); P.vel.addScaledVector(d, big ? 12 : 5); }
   if (P.hp <= 0) { P.hp = 0; P.dead = true; P.act = 'dead'; K.rig.play('Death01', { restart: true, loop: false }); P.furyT = 0; furyU.value = 0; Snd.lose(); endT = 2.6; mode = 'dying'; slow(0.35, 1.2); }
@@ -240,7 +240,7 @@ function activateFury() {
   fx.ring(P.pos, 10, 0x66ccff, 0.8); fx.ring(P.pos, 6, 0xffffff, 0.5); fx.burst(V(P.pos.x, 1.4, P.pos.z), 120, 0x5fc8ff, 14, 0.18, 6, 10, 0.9);
   banner('FURY!<small>THE BATTERY PACK OVERLOADS</small>', '#8fdcff', 1.6);
   for (const e of [...enemies]) if (!e.dead && e.pos.distanceTo(P.pos) < 7) hitEnemy(e, 10, e.pos.clone().sub(P.pos).setY(0).normalize(), { launch: true, src: 'oc' });
-  for (const o of orbs) if (o.alive) o.flash = 1;
+  for (const o of orbs) if (o.alive) { o.flash = 1; const dx = o.x - P.pos.x, dz = o.z - P.pos.z, d = Math.hypot(dx, dz) || 1; o.x += dx / d * 4.5; o.z += dz / d * 4.5; }
 }
 // ------------------------------------------------------------ orb commands
 function aimPoint() { ray.setFromCamera(mouse, camera); const p = V(); return ray.ray.intersectPlane(groundPlane, p) ? p : null; }
@@ -678,15 +678,15 @@ function cameraUpdate(rdt) {
   let off = V(0, 6.0, 8.4), look = P.pos.clone().add(V(0, 1.3, -1.2)), fov = 55;
   if (boss.on && !boss.dying) { off = V(0, 8.5, 12.5); look.lerp(boss.pos.clone().setY(2), 0.25); }
   if (P.furyT > 0) { off.multiplyScalar(0.9); fov = 60; }
-  if (P.act === 'furyOn') { off = V(Math.sin(P.yaw) * 3.2, 1.9, Math.cos(P.yaw) * 3.2 + 0.8); look = P.pos.clone().setY(1.3); fov = 50; }
+  if (P.act === 'furyOn') { off = V(Math.sin(P.yaw) * 4, 2.6, Math.cos(P.yaw) * 4 + 1); look = P.pos.clone().setY(1.3); fov = 50; }
   let target = P.pos.clone().add(off);
   if (cineT > 0 && cineFocus) { target = cineFocus.clone().add(V(5, 3.5, 19)); look = cineFocus.clone().setY(6 + boss.lift * 0.6); }
   if (qte) {
     const mid = P.pos.clone().lerp(boss.pos, 0.5); const side = V(Math.cos(boss.yaw), 0, -Math.sin(boss.yaw));
     const st = qte.kind === 'finisher' ? qte.step : 0;
     const fwd = V(Math.sin(boss.yaw), 0, Math.cos(boss.yaw));
-    target = mid.clone().addScaledVector(side, st % 2 ? -10 : 10).addScaledVector(fwd, 7).add(V(0, 2.2 + st * 0.8 + boss.lift * 0.5, 0));
-    look = mid.clone().setY(3 + boss.lift * 0.6); fov = 52;
+    target = P.pos.clone().addScaledVector(fwd, 4.5).addScaledVector(side, st % 2 ? -3 : 3).add(V(0, 2.0 + boss.lift * 0.3, 0));
+    look = boss.pos.clone().lerp(P.pos, 0.25).setY(2.9 + boss.lift * 0.8); fov = 60;
   }
   if ((mode === 'won' || (mode === 'end' && endWon)) && boss.on) { const dir = P.pos.clone().sub(boss.pos).setY(0).normalize(); target = P.pos.clone().addScaledVector(dir, 9).add(V(dir.z * 5, 4, -dir.x * 5)); look = boss.pos.clone().lerp(P.pos, 0.3).setY(2.5); }
   camPos.lerp(target, Math.min(1, rdt * (qte ? 3 : 5))); camLook.lerp(look, Math.min(1, rdt * 6));

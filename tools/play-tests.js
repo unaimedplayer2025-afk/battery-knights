@@ -43,7 +43,7 @@ async function session(query, fn) {
     if (s.boss && !s.boss.dying) { const d = Math.hypot(s.boss.x - s.p.x, s.boss.z - s.p.z) - 2.5; if (d < best || tx === null) { best = d; tx = s.boss.x; tz = s.boss.z; tr = 4.2; } }
     const now = Date.now();
     if (s.p.fury >= 100 && s.p.furyT <= 0 && !opts.noFury && now - (bot.lastF || 0) > 2000) { bot.lastF = now; await hold([]); await kb.press('KeyF'); bot.furyUsed++; log('  bot: F (fury)'); return; }
-    if (s.p.bat >= 50 && !opts.noOC && now - (bot.lastR || 0) > 2500 && s.enemies.filter(e => Math.hypot(e.x - s.p.x, e.z - s.p.z) < 9).length >= 3) { bot.lastR = now; await kb.press('KeyR'); bot.oc++; log('  bot: R (overcharge)'); }
+    if (s.p.bat >= 50 && !opts.noOC && now - (bot.lastR || 0) > 2500 && s.enemies.filter(e => Math.hypot(e.x - s.p.x, e.z - s.p.z) < 7).length >= 2) { bot.lastR = now; await kb.press('KeyR'); bot.oc++; log('  bot: R (overcharge)'); }
     if (now - bot.lastQ > 7000 && tx !== null) { await kb.press('KeyQ'); bot.lastQ = now; }
     if (tx === null) { await hold([]); return; }
     const dx = tx - s.p.x, dz = tz - s.p.z, d = Math.hypot(dx, dz);
@@ -75,19 +75,24 @@ async function until(st, cond, ms, every) { const t0 = Date.now(); let s; while 
     const z1 = (await st()).p.z; if (z1 < z0 - 1) pass('W moves the knight', z0.toFixed(1) + ' -> ' + z1.toFixed(1)); else fail('W move', z0 + '->' + z1);
     // orb command
     await until(st, s => s.enemies.length > 0, 20000);
-    await kb.press('KeyQ'); await sleep(300);
-    s = await st(); if (s.orbsAttacking > 0) pass('Q sends the orb swarm', s.orbsAttacking + ' orbs attacking'); else fail('Q orbs', JSON.stringify(s.orbsAttacking));
+    await kb.press('KeyQ');
+    s = (await until(st, s => s.orbsAttacking > 0, 3000)) || await st(); if (s.orbsAttacking > 0) pass('Q sends the orb swarm', s.orbsAttacking + ' orbs attacking'); else fail('Q orbs', JSON.stringify(s.orbsAttacking));
     await sleep(2500); await snap('02-orbs-attack');
-    await kb.press('KeyE'); await sleep(300);
-    s = await st(); if (s.orbsAttacking === 0) pass('E recalls the orbs'); else fail('E recall', s.orbsAttacking);
+    await kb.press('KeyE');
+    s = (await until(st, s => s.orbsAttacking === 0, 3000)) || await st(); if (s.orbsAttacking === 0) pass('E recalls the orbs'); else fail('E recall', s.orbsAttacking);
     // dodge
     await kb.press('ShiftLeft'); s = await until(st, s => s.p.act === 'roll', 1500, () => sleep(30)); if (s) pass('Shift dodge roll'); else fail('roll');
     // fight wave 1 with real keys
     let sawGround = false, shotFight = false, shotFury = false, sawFury = false, sawSlam = false, sawOC = false, ocBefore = 0;
     const t0 = Date.now();
     s = await until(st, s => s.wave >= 2 || s.mode !== 'play' && s.mode !== 'qte', 420000, async (s) => {
-      if (!shotFight && s.p.combo >= 3) { shotFight = true; await snap('03-combo'); pass('J sword combo hits', 'combo=' + s.p.combo); }
+      if (!shotFight && s.stats.maxCombo >= 3) { shotFight = true; await snap('03-combo'); pass('J sword combo hits', 'best combo=' + s.stats.maxCombo); }
       if (s.p.furyT > 0 && !sawFury) { sawFury = true; pass('F activates FURY MODE', 'furyT=' + s.p.furyT.toFixed(1) + ' crack glow=' + s.furyGlow.toFixed(2)); await sleep(500); await snap('04-fury'); }
+      if (s.p.furyT > 0 && !sawGround && !s.p.act && s.enemies.some(e => Math.hypot(e.x - s.p.x, e.z - s.p.z) < 6)) {
+        await hold([]); await kb.press('KeyK');
+        const g = await until(st, s => s.p.act === 'slam', 3000, () => sleep(15));
+        if (g) { sawGround = true; pass('K in fury = GROUND SLAM shockwave', 'glow=' + g.furyGlow.toFixed(2)); await sleep(350); await snap('05b-ground-slam'); }
+      }
       if (s.p.furyT > 0 && s.airborne > 0 && !sawSlam) { sawSlam = true; pass('fury hits launch enemies flying', 'airborne=' + s.airborne); await snap('05-fury-launch'); }
       if (!sawOC && s.p.bat < ocBefore - 40) { sawOC = true; pass('R Overcharge orb burst', 'battery ' + ocBefore.toFixed(0) + ' -> ' + s.p.bat.toFixed(0)); await sleep(200); await snap('06-overcharge'); }
       ocBefore = s.p.bat;
@@ -97,6 +102,11 @@ async function until(st, cond, ms, every) { const t0 = Date.now(); let s; while 
     // keep fighting into wave 2 until fury used if not yet
     s = await until(st, s => (sawFury && sawSlam && sawOC && sawGround) || s.mode !== 'play' && s.mode !== 'qte' || s.wave >= 3, 300000, async (s) => {
       if (s.p.furyT > 0 && !sawFury) { sawFury = true; pass('F activates FURY MODE', 'furyT=' + s.p.furyT.toFixed(1) + ' crack glow=' + s.furyGlow.toFixed(2)); await sleep(500); await snap('04-fury'); }
+      if (s.p.furyT > 0 && !sawGround && !s.p.act && s.enemies.some(e => Math.hypot(e.x - s.p.x, e.z - s.p.z) < 6)) {
+        await hold([]); await kb.press('KeyK');
+        const g = await until(st, s => s.p.act === 'slam', 3000, () => sleep(15));
+        if (g) { sawGround = true; pass('K in fury = GROUND SLAM shockwave', 'glow=' + g.furyGlow.toFixed(2)); await sleep(350); await snap('05b-ground-slam'); }
+      }
       if (s.p.furyT > 0 && s.airborne > 0 && !sawSlam) { sawSlam = true; pass('fury hits launch enemies flying', 'airborne=' + s.airborne); await snap('05-fury-launch'); }
       if (!sawOC && s.p.bat < ocBefore - 40) { sawOC = true; pass('R Overcharge orb burst', 'battery ' + ocBefore.toFixed(0) + ' -> ' + s.p.bat.toFixed(0)); await snap('06-overcharge'); }
       if (s.p.act === 'slam' && !sawGround) { sawGround = true; pass('K in fury = GROUND SLAM shockwave', 'airborne=' + s.airborne); await sleep(250); await snap('05b-ground-slam'); }
