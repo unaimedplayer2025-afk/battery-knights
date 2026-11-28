@@ -1,4 +1,4 @@
-// BATTERY KNIGHTS vs SPACENET: over-the-top fury brawler + orb-swarm command.
+// BatteryCore: over-the-top fury brawler + orb-swarm command.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -14,6 +14,7 @@ import { buildFX } from './fx.js';
 const $ = (id) => document.getElementById(id);
 const QP = new URLSearchParams(location.search);
 const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+window.__capDirect = /(?:^|[?&])cap=/.test(location.search);
 if (isTouch) document.body.classList.add('touch');
 // ------------------------------------------------------------ renderer + quality
 const QS = ['low', 'med', 'high'];
@@ -33,8 +34,8 @@ composer.addPass(new OutputPass());
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 function applyQuality() {
   const q = QS[qi];
-  renderer.setPixelRatio(q === 'high' ? Math.min(devicePixelRatio, 1.5) : q === 'med' ? Math.min(devicePixelRatio, 1) : 0.65);
-  renderer.shadowMap.enabled = q !== 'low'; bloom.enabled = q !== 'low';
+  renderer.setPixelRatio(window.__capDirect ? Math.min(1, q === 'low' ? 0.7 : 0.85) : (q === 'high' ? Math.min(devicePixelRatio, 1.5) : q === 'med' ? Math.min(devicePixelRatio, 1) : 0.65));
+  renderer.shadowMap.enabled = !window.__capDirect && q !== 'low'; if (typeof bloom !== 'undefined') bloom.enabled = !window.__capDirect && q !== 'low';
   scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
   resize();
 }
@@ -760,7 +761,9 @@ function frame(now) {
   Snd.update(rdt);
   flashA = Math.max(0, flashA - rdt * 2.2); $('flash').style.background = flashC; $('flash').style.opacity = flashA;
   hurtA = Math.max(0, hurtA - rdt * 1.5); $('vig').style.opacity = hurtA + (P.hp < 30 && mode === 'play' ? 0.25 + 0.15 * Math.sin(now / 150) : 0);
-  const r0 = performance.now(); composer.render(); perf.render = perf.render * 0.9 + (performance.now() - r0) * 0.1; perf.frame = perf.frame * 0.9 + (performance.now() - now) * 0.1;
+  const r0 = performance.now();
+  if (window.__capDirect) renderer.render(scene, camera); else composer.render();
+  perf.render = perf.render * 0.9 + (performance.now() - r0) * 0.1; perf.frame = perf.frame * 0.9 + (performance.now() - now) * 0.1;
 }
 const perf = { render: 0, frame: 0 }; let lastMode = ''; const modeLog = [];
 function showEnd(won) {

@@ -1,6 +1,6 @@
-# BATTERY KNIGHTS vs SPACENET
+# BatteryCore
 
-A 3D browser brawler. You are the caped lead knight of a chained army whose glowing chest battery packs command a swarm of red-eyed orb robots. Fight SpaceNet's top-hat cyborg army through a ruined, rain-soaked town, fill your FURY meter, overload your battery pack, and finish the giant SpaceNet Prime machine with a cinematic button-prompt finisher.
+BatteryCore is a 3D browser brawler. You are the caped lead knight of a chained army whose glowing chest battery packs command a swarm of red-eyed orb robots. Fight SpaceNet's top-hat cyborg army through a ruined, rain-soaked town, fill your FURY meter, overload your battery pack, and finish the giant SpaceNet Prime machine with a cinematic button-prompt finisher.
 
 **Play:** https://unaimedplayer2025-afk.github.io/battery-knights/
 

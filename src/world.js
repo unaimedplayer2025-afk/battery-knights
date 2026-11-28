@@ -117,7 +117,7 @@ export function buildWorld(scene) {
     }
   });
   // rain: GPU-animated streaks around the camera
-  const RN = 5000, rp = new Float32Array(RN * 6), rs = new Float32Array(RN * 2);
+  const RN = (typeof location !== "undefined" && /(?:^|[?&])cap=/.test(location.search)) ? 1600 : 5000, rp = new Float32Array(RN * 6), rs = new Float32Array(RN * 2);
   for (let i = 0; i < RN; i++) { const x = (Math.random() - 0.5) * 60, y = Math.random() * 30, z = (Math.random() - 0.5) * 60; rp.set([x, y, z, x, y, z], i * 6); rs[i * 2] = 0; rs[i * 2 + 1] = 1; }
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('aEnd', new THREE.BufferAttribute(rs, 1));
   const rainU = { uT: { value: 0 }, uC: { value: new THREE.Vector3() } };
@@ -130,7 +130,7 @@ export function buildWorld(scene) {
   }));
   rain.frustumCulled = false; scene.add(rain);
   // ash / embers drifting
-  const AN = 700, ap = new Float32Array(AN * 3); for (let i = 0; i < AN * 3; i++) ap[i] = (Math.random() - 0.5) * 60;
+  const AN = (typeof location !== "undefined" && /(?:^|[?&])cap=/.test(location.search)) ? 180 : 700, ap = new Float32Array(AN * 3); for (let i = 0; i < AN * 3; i++) ap[i] = (Math.random() - 0.5) * 60;
   const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(ap, 3));
   const ash = new THREE.Points(ag, new THREE.ShaderMaterial({
     uniforms: rainU, transparent: true, depthWrite: false, fog: false,
@@ -142,7 +142,8 @@ export function buildWorld(scene) {
   // low fog sprites hugging the ground
   const fogT = texCanvas(128, 128, (c, w, h) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
   const fogs = [];
-  for (let i = 0; i < 18; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogT, color: 0x9aa2ac, transparent: true, opacity: 0.18, depthWrite: false })); const a = Math.random() * 6.28, d = 6 + Math.random() * 28; sp.position.set(Math.cos(a) * d, 1.2, Math.sin(a) * d); sp.scale.set(16, 5, 1); sp.userData.v = (Math.random() - 0.5) * 0.6; scene.add(sp); fogs.push(sp); }
+  const FOGN = (typeof location !== "undefined" && /(?:^|[?&])cap=/.test(location.search)) ? 8 : 18;
+  for (let i = 0; i < FOGN; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogT, color: 0x9aa2ac, transparent: true, opacity: 0.18, depthWrite: false })); const a = Math.random() * 6.28, d = 6 + Math.random() * 28; sp.position.set(Math.cos(a) * d, 1.2, Math.sin(a) * d); sp.scale.set(16, 5, 1); sp.userData.v = (Math.random() - 0.5) * 0.6; scene.add(sp); fogs.push(sp); }
   upd.push((t, dt) => { for (const f of fogs) { f.position.x += f.userData.v * dt; if (Math.abs(f.position.x) > 40) f.userData.v *= -1; } });
   const exitPts = exits.map((a) => new THREE.Vector3(Math.cos(a) * (ARENA_R + 6), 0, Math.sin(a) * (ARENA_R + 6)));
   return {
