@@ -1,0 +1,31 @@
+12:03:01 --- session 1: waves 1-2, controls, orbs, fury, overcharge
+12:03:03 PASS  title screen
+12:03:03 PASS  game starts on Enter  orbs=16 allies=4
+12:03:04 PASS  W moves the knight  6.0 -> 3.4
+12:03:06 PASS  Q sends the orb swarm  16 orbs attacking
+12:03:09 PASS  E recalls the orbs
+12:03:10 PASS  Shift dodge roll
+12:03:26   bot: R (overcharge)
+12:03:26 PASS  R Overcharge orb burst  battery 77 -> 27
+12:03:41 PASS  J sword combo hits  best combo=3
+12:03:55 PASS  wave 1 cleared -> wave 2  45s, wrecked=9 orbs=22
+12:04:05   bot: R (overcharge)
+12:04:13   bot: F (fury)
+12:04:13 PASS  F activates FURY MODE  furyT=14.0 crack glow=0.00
+12:04:22 PASS  K in fury = GROUND SLAM shockwave  glow=1.00
+12:04:38   state after session 1: wave 3 mode play hp 100 wrecked 23 bestCombo 3 bot {"lastQ":1795867467249,"lastK":1795867471911,"furyUsed":1,"slams":1,"oc":2,"qMashes":0,"qKeys":[],"lastR":1795867445324,"lastF":1795867453110}
+12:04:38 PASS  no console errors
+12:04:42 --- session 2: boss wave, clash QTE, cinematic finisher QTE -> win
+12:04:50 PASS  SpaceNet Prime drops in
+12:05:06   bot: F (fury)
+12:05:22 PASS  clash QTE at half health
+12:05:41 PASS  finisher QTE starts at 0 HP
+12:06:02   QTE keys pressed: KeyJ,KeyJ,KeyK,KeyF mashes 28
+12:06:02   qteLog clash:0:ok finisher:0:ok finisher:1:ok finisher:2:ok finisher:3:ok modeLog 
+12:06:02 PASS  finisher QTE completed -> SPACENET IS DOWN win screen  best combo 52
+12:06:02 PASS  no console errors
+12:06:05 --- session 3: stand in front of the boss and do nothing -> loss
+12:06:59 PASS  loss -> THE KNIGHT HAS FALLEN screen
+12:07:00 PASS  Enter retries the wave  wave 4
+12:07:00 PASS  no console errors
+12:07:00 ALL PASSED
